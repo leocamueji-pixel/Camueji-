@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Camueji</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14120f">
+<style>
+:root{--bg:#eef0f1;--card:#fff;--tx:#14120f;--mu:#6b6f73;--red:#d1241b;--gold:#f5b800;--ink:#14120f;--bd:#dcdfe1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#101113;--card:#1a1c1f;--tx:#f1f1ee;--mu:#9a9ea3;--red:#ef4a40;--bd:#2c2f33;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;padding-bottom:90px}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0)}
+header .wrap{padding-top:12px;padding-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px}
+.acc{background:none;border:1px solid #555;color:#fff;border-radius:99px;padding:6px 14px;font-weight:600;cursor:pointer}
+input,select,button{font:inherit;color:inherit}
+.search{width:100%;margin-top:10px;padding:11px 14px;border-radius:10px;border:0;background:#2a2c30;color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;margin:0 -14px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--bd);background:var(--card);padding:7px 14px;border-radius:99px;cursor:pointer;font-weight:600}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--bd);cursor:pointer;position:relative}
+.ph{aspect-ratio:1;display:grid;place-items:center;font-size:52px;background:#e3e3e3;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;left:0;top:10px;background:var(--gold);color:#14120f;font-weight:800;padding:4px 12px 4px 8px;font-size:14px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%)}
+.fav{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(20,18,15,.6);color:#fff;font-size:17px;cursor:pointer}
+.fav.on{color:var(--red);background:#fff}
+.info{padding:9px 10px 11px}
+.info b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info span,.meta{font-size:13px;color:var(--mu)}
+h2{font-size:20px;margin:18px 0 10px}
+.empty{text-align:center;color:var(--mu);padding:46px 10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--ink);padding-bottom:env(safe-area-inset-bottom,0);z-index:6}
+nav .wrap{display:flex}
+nav button{flex:1;background:none;border:0;color:#a9adb2;padding:11px 0 10px;font-size:12.5px;font-weight:600;cursor:pointer}
+nav button b{display:block;font-size:20px;line-height:1.1}
+nav button.on{color:var(--gold)}
+nav .sell b{background:var(--red);color:#fff;width:40px;height:40px;border-radius:50%;margin:-20px auto 2px;display:grid;place-items:center;border:3px solid var(--ink);font-size:24px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
+.f{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:16px;cursor:pointer;background:var(--red);color:#fff;margin-top:18px}
+.btn.alt{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.drop{display:grid;place-items:center;aspect-ratio:16/9;border:2px dashed var(--bd);border-radius:12px;color:var(--mu);cursor:pointer;overflow:hidden;background:var(--card)}
+.drop img{width:100%;height:100%;object-fit:cover}
+.det .ph{border-radius:14px;font-size:100px;aspect-ratio:1/.9}
+.price{font-size:30px;font-weight:800;margin-top:12px}
+.seller{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#14120f;display:grid;place-items:center;font-weight:800}
+.back{background:none;border:0;padding:14px 0 6px;font-weight:700;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;z-index:9;border:1px solid var(--gold);max-width:90%;text-align:center}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top">
+  <div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Logótipo Camueji"><rect width="32" height="32" rx="9" fill="#f5b800"/><path d="M22 10.5A8 8 0 1 0 22 21.5" fill="none" stroke="#14120f" stroke-width="4.5" stroke-linecap="round"/><circle cx="23.5" cy="16" r="2.3" fill="#d1241b"/></svg>Camueji</div>
+  <button class="acc" id="acc" onclick="accBtn()">Entrar</button>
+ </div>
+ <input id="q" class="search" type="search" placeholder="Procurar roupa, telemóveis, casa..." aria-label="Procurar">
+</div></header>
+<main class="wrap" id="app"><div class="empty">A carregar...</div></main>
+<nav><div class="wrap">
+ <button id="t-home" onclick="go('home')"><b>⌂</b>Início</button>
+ <button id="t-sell" class="sell" onclick="go('sell')"><b>+</b>Vender</button>
+ <button id="t-favs" onclick="go('favs')"><b>♥</b>Favoritos</button>
+</div></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+var sb=supabase.createClient("https://vvivziqiqfdfjaizufdx.supabase.co","sb_publishable_EQRrIzZcVqEbrM37heiZOA_hj8KBa9L");
+var CATS=["Tudo","Roupa","Calçado","Telemóveis","Casa","Bebé","Outros"];
+var CITIES=["Luanda","Benguela","Huambo","Lobito","Lubango","Cabinda","Malanje","Outra cidade"];
+var ICON={Roupa:"👕",Calçado:"👟",Telemóveis:"📱",Casa:"🛋️",Bebé:"🧸",Outros:"📦"};
+var S={u:null,items:[],favs:[],tab:"home",cat:"Tudo",q:"",open:null,img:null,mode:"in"};
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function kz(n){return Number(n).toLocaleString("pt-PT")+" Kz"}
+function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
+async function load(){
+ var r=await sb.from("listings").select("*").order("created_at",{ascending:false});
+ if(r.error)toast("Erro a carregar: "+r.error.message);
+ S.items=r.data||[];S.favs=[];
+ if(S.u){var f=await sb.from("favorites").select("listing_id");S.favs=(f.data||[]).map(function(x){return x.listing_id})}
+ draw()}
+sb.auth.onAuthStateChange(function(_e,s){S.u=s?s.user:null;load()});
+function go(t){S.tab=t;S.open=null;draw();window.scrollTo(0,0)}
+function view(id){S.open=id;draw();window.scrollTo(0,0)}
+function accBtn(){if(S.u){sb.auth.signOut();S.tab="home";S.open=null}else go("acc")}
+async function fav(id){
+ if(!S.u){toast("Entre na sua conta para guardar favoritos");return go("acc")}
+ var on=S.favs.indexOf(id)>-1;
+ var r=on?await sb.from("favorites").delete().eq("listing_id",id):await sb.from("favorites").insert({listing_id:id});
+ if(r.error)return toast(r.error.message);
+ on?S.favs.splice(S.favs.indexOf(id),1):S.favs.push(id);draw()}
+function ph(p){return '<div class="ph">'+(p.photo_url?'<img alt="" loading="lazy" src="'+esc(p.photo_url)+'">':(ICON[p.category]||"📦"))+'</div>'}
+function card(p){var f=S.favs.indexOf(p.id)>-1;
+ return '<div class="card" onclick="view(\''+p.id+'\')">'+ph(p)+'<span class="tag">'+kz(p.price)+'</span><button class="fav'+(f?' on':'')+'" aria-label="Favorito" onclick="event.stopPropagation();fav(\''+p.id+'\')">'+(f?'♥':'♡')+'</button><div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.condition)+' · '+esc(p.city)+'</span></div></div>'}
+function grid(l,m){return l.length?'<div class="grid">'+l.map(card).join("")+'</div>':'<div class="empty">'+m+'</div>'}
+function authForm(){var up=S.mode==="up";
+ return '<h2>'+(up?'Criar conta':'Entrar')+'</h2><label for="em">Email</label><input id="em" class="f" type="email" autocomplete="email"><label for="pw">Palavra-passe (mínimo 6 caracteres)</label><input id="pw" class="f" type="password" autocomplete="'+(up?'new-password':'current-password')+'"><button class="btn" onclick="doAuth()">'+(up?'Criar conta':'Entrar')+'</button><button class="btn alt" onclick="S.mode=\''+(up?'in':'up')+'\';draw()">'+(up?'Já tenho conta':'Ainda não tenho conta')+'</button>'}
+async function doAuth(){
+ var e=$("em").value.trim(),p=$("pw").value;
+ if(!e||p.length<6)return toast("Indique o email e uma palavra-passe de 6 ou mais caracteres");
+ var r=S.mode==="up"?await sb.auth.signUp({email:e,password:p}):await sb.auth.signInWithPassword({email:e,password:p});
+ if(r.error)return toast(r.error.message);
+ if(!r.data.session)return toast("Confirme o seu email para continuar");
+ S.tab="home";toast("Sessão iniciada")}
+function draw(){
+ $("acc").textContent=S.u?"Sair":"Entrar";
+ ["home","sell","favs"].forEach(function(t){$("t-"+t).classList.toggle("on",S.tab===t&&!S.open)});
+ var a=$("app");
+ if(S.open){var p=S.items.filter(function(x){return x.id===S.open})[0];if(!p){S.open=null;return draw()}
+  var msg=encodeURIComponent("Olá! Vi o anúncio "+p.title+" no Camueji. Ainda está disponível?");
+  var own=S.u&&p.user_id===S.u.id;
+  a.innerHTML='<button class="back" onclick="S.open=null;draw()">‹ Voltar</button><div class="det">'+ph(p)+'<div class="price">'+kz(p.price)+'</div><h2 style="margin:4px 0">'+esc(p.title)+'</h2><div class="meta">'+esc(p.category)+' · '+esc(p.condition)+' · '+esc(p.city)+'</div><div class="seller"><div class="av">'+esc((p.seller_name||"?").charAt(0).toUpperCase())+'</div><div><b>'+esc(p.seller_name)+'</b><div class="meta">Combine o pagamento e a entrega com o vendedor</div></div></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+esc(String(p.whatsapp).replace(/\D/g,""))+'?text='+msg+'">Falar no WhatsApp</a>'+(own?'<button class="btn alt" onclick="del(\''+p.id+'\')">Apagar anúncio</button>':'')+'</div>';return}
+ if(S.tab==="acc"){a.innerHTML=S.u?'<h2>A sua conta</h2><p class="meta">'+esc(S.u.email)+'</p>':authForm();return}
+ if(S.tab==="home"){var q=S.q.toLowerCase();
+  var l=S.items.filter(function(p){return(S.cat==="Tudo"||p.category===S.cat)&&(!q||(p.title+" "+p.category).toLowerCase().indexOf(q)>-1)});
+  a.innerHTML='<div class="chips">'+CATS.map(function(c){return'<button class="chip'+(c===S.cat?' on':'')+'" onclick="S.cat=\''+c+'\';draw()">'+c+'</button>'}).join("")+'</div>'+grid(l,"Ainda não há anúncios aqui. Seja o primeiro a vender!")}
+ else if(!S.u){a.innerHTML=authForm()}
+ else if(S.tab==="favs"){a.innerHTML='<h2>Os seus favoritos</h2>'+grid(S.items.filter(function(p){return S.favs.indexOf(p.id)>-1}),"Ainda não guardou nada. Toque no coração de um anúncio.")}
+ else{a.innerHTML='<h2>Vender um produto</h2><label class="drop" id="drop" for="im">Toque para adicionar uma foto</label><input id="im" type="file" accept="image/*" hidden onchange="pic(this)">'+
+  '<label for="f-t">Título</label><input id="f-t" class="f" maxlength="60" placeholder="Ex.: Ténis Adidas tamanho 40">'+
+  '<div class="row"><div><label for="f-p">Preço (Kz)</label><input id="f-p" class="f" type="number" min="0" inputmode="numeric"></div><div><label for="f-c">Categoria</label><select id="f-c" class="f">'+CATS.slice(1).map(function(c){return'<option>'+c+'</option>'}).join("")+'</select></div></div>'+
+  '<div class="row"><div><label for="f-s">Estado</label><select id="f-s" class="f"><option>Novo</option><option>Como novo</option><option>Bom estado</option><option>Usado</option></select></div><div><label for="f-i">Cidade</label><select id="f-i" class="f">'+CITIES.map(function(c){return'<option>'+c+'</option>'}).join("")+'</select></div></div>'+
+  '<div class="row"><div><label for="f-u">O seu nome</label><input id="f-u" class="f" maxlength="30"></div><div><label for="f-w">WhatsApp</label><input id="f-w" class="f" type="tel" inputmode="tel" placeholder="923 000 000"></div></div>'+
+  '<button class="btn" id="pb" onclick="pub()">Publicar anúncio</button>'}
+}
+function pic(inp){var f=inp.files[0];if(!f)return;var im=new Image();im.onload=function(){var k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+ c.toBlob(function(b){S.img=b;$("drop").innerHTML='<img alt="" src="'+URL.createObjectURL(b)+'">'},"image/jpeg",.75)};im.src=URL.createObjectURL(f)}
+async function pub(){
+ var g=function(i){return $(i).value.trim()},t=g("f-t"),p=parseInt(g("f-p"),10),w=g("f-w").replace(/\D/g,""),n=g("f-u");
+ if(!t)return toast("Escreva o título do produto");
+ if(!(p>=0))return toast("Indique o preço em Kz");
+ if(!n)return toast("Indique o seu nome");
+ if(w.length<9)return toast("Indique um número de WhatsApp válido");
+ if(w.length===9)w="244"+w;
+ $("pb").disabled=true;$("pb").textContent="A publicar...";
+ var url=null;
+ if(S.img){var path=S.u.id+"/"+Date.now()+".jpg",up=await sb.storage.from("fotos").upload(path,S.img,{contentType:"image/jpeg"});
+  if(up.error){$("pb").disabled=false;$("pb").textContent="Publicar anúncio";return toast("Erro na foto: "+up.error.message)}
+  url=sb.storage.from("fotos").getPublicUrl(path).data.publicUrl}
+ var r=await sb.from("listings").insert({title:t,price:p,category:g("f-c"),condition:g("f-s"),city:g("f-i"),seller_name:n,whatsapp:w,photo_url:url});
+ if(r.error){$("pb").disabled=false;$("pb").textContent="Publicar anúncio";return toast(r.error.message)}
+ S.img=null;S.tab="home";S.cat="Tudo";await load();toast("Anúncio publicado")}
+async function del(id){if(!confirm("Apagar este anúncio?"))return;var r=await sb.from("listings").delete().eq("id",id);if(r.error)return toast(r.error.message);S.open=null;await load();toast("Anúncio apagado")}
+$("q").addEventListener("input",function(e){S.q=e.target.value;if(S.tab!=="home"||S.open){S.tab="home";S.open=null}draw()});
+</script>
+</body>
+</html>
